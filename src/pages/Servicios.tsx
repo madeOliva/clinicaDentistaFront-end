@@ -12,18 +12,32 @@ export default function Servicios({ onReservar }: { onReservar: (nombre: string)
 
     async function cargar() {
       try {
-        const [serviciosBackend, monedas] = await Promise.all([getServicios(), getMonedas()])
-        const monedaPorId = new Map(monedas.map((m) => [m._id, m.tipoMoneda]))
+        const [serviciosRes, monedasRes] = await Promise.allSettled([getServicios(), getMonedas()])
         if (!activo) return
+
+        if (serviciosRes.status !== 'fulfilled') {
+          throw serviciosRes.reason
+        }
+
+        const serviciosBackend = serviciosRes.value
+        const monedas = monedasRes.status === 'fulfilled' ? monedasRes.value : []
+        const monedaPorId = new Map(monedas.map((m) => [m._id, m.tipoMoneda]))
+
         setBackendServicios(
-          serviciosBackend.map((s) => ({
-            id: s._id,
-            nombre: s.nombreServicio,
-            descripcion: s.descripcionServicio,
-            precio: s.precioServicio,
-            moneda: monedaPorId.get(s.monedaServicio) ?? '',
-            disponible: s.disponible !== false,
-          })),
+          serviciosBackend.map((s) => {
+            const moneda =
+              typeof s.monedaServicio === 'string'
+                ? (monedaPorId.get(s.monedaServicio) ?? s.monedaServicio)
+                : (s.monedaServicio?.tipoMoneda ?? '')
+            return {
+              id: s._id,
+              nombre: s.nombreServicio,
+              descripcion: s.descripcionServicio,
+              precio: s.precioServicio,
+              moneda,
+              disponible: s.disponible !== false,
+            }
+          }),
         )
         setError('')
       } catch {
