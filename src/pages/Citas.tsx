@@ -182,11 +182,14 @@ export default function Citas({ servicioInicial = '' }: { servicioInicial?: stri
       window.open(whatsappLink(contacto.whatsapp, mensaje), '_blank')
       setEnviado(true)
       setForm({ ...vacio })
-    } catch {
-      // Si no hay backend disponible, aún así abrimos WhatsApp para no bloquear la solicitud.
-      window.open(whatsappLink(contacto.whatsapp, `Hola ${contacto.name}, deseo agendar una cita.\n\n🪪 CI: ${form.ci}\n👤 Nombre: ${form.nombre}\n👤 Apellidos: ${form.apellidos}\n🎂 Edad: ${form.edad}\n📱 Celular: ${celularCompleto}\n🦷 Servicio: ${nombreServicio}\n📅 Fecha deseada: ${form.fecha}\n\n¿Está disponible mi fecha? De no ser posible, por favor indíqueme un turno en otra fecha.`), '_blank')
-      setEnviado(true)
-      setForm({ ...vacio })
+    } catch (error: unknown) {
+      const respuesta = error as { response?: { data?: { message?: string | string[] } } }
+      const mensaje = respuesta.response?.data?.message
+      setErrores({
+        fecha: Array.isArray(mensaje)
+          ? mensaje.join(', ')
+          : mensaje || 'No se pudo registrar la cita. Intenta de nuevo.',
+      })
     }
   }
 
