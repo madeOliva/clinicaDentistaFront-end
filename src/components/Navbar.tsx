@@ -1,5 +1,6 @@
 import type { Vista } from '../types'
 import { useContacto } from '../contactConfig'
+import iconoLogin from '../pictures/iconob.png'
 
 interface NavbarProps {
   vista: Vista
@@ -18,7 +19,7 @@ export default function Navbar({ vista, setVista }: NavbarProps) {
   return (
     <header className="navbar">
       <button className="brand" onClick={() => setVista('home')}>
-        <span className="brand-logo">🦷</span>
+        <img className="brand-logo" src={iconoLogin} alt="" />
         <span className="brand-name">{contacto.name}</span>
       </button>
       <nav className="nav-links">

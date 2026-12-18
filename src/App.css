@@ -64,7 +64,10 @@
 }
 
 .brand-logo {
-  font-size: 1.6rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  object-fit: contain;
+  border-radius: 50%;
 }
 
 .nav-links {
